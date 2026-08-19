@@ -11,17 +11,14 @@ import static org.hamcrest.Matchers.*;
 
 public class TestOrderList extends Base {
 
-    private final OrderClient orderClient =
-            new OrderClient();
+    private final OrderClient orderClient = new OrderClient();
 
     @Test
     @DisplayName("Проверка списка заказов")
     public void ordersListIsReturnedInResponse() {
-        given()
-                .header("Content-type", "application/json")
-                .when()
-                .get("v1/orders?courierId=1")
-                .then()
+        Response response =
+                orderClient.getOrdersByCourierId(1);
+                response.then()
                 .statusCode(200)
                 .and()
                 .body("orders", notNullValue())
@@ -39,22 +36,16 @@ public class TestOrderList extends Base {
     @Test
     @DisplayName("В ответе присутствует информация о pageInfo")
     public void responsePageInfoReturnedIn() {
-        Response response =
-                orderClient.getOrders();
+        Response response = orderClient.getOrders();
         response.then()
                 .statusCode(200)
                 .and()
-                .body("pageInfo",
-                        notNullValue())
+                .body("pageInfo", notNullValue())
                 .and()
-                .body("pageInfo.page",
-                        notNullValue())
+                .body("pageInfo.page", notNullValue())
                 .and()
-                .body("pageInfo.total",
-                        notNullValue())
+                .body("pageInfo.total", notNullValue())
                 .and()
-                .body("pageInfo.limit",
-                        notNullValue());
-
+                .body("pageInfo.limit", notNullValue());
     }
 }

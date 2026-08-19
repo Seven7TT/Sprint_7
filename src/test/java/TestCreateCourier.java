@@ -12,8 +12,7 @@ import static org.hamcrest.Matchers.is;
 
 public class TestCreateCourier extends Base {
 
-    private final CourierClient
-            courierClient = new CourierClient();
+    private final CourierClient courierClient = new CourierClient();
     private String login;
     private String password;
     private String firstName;
@@ -33,14 +32,10 @@ public class TestCreateCourier extends Base {
             return;
         }
         // логинимся, чтобы получить id, и удаляем курьера за собой
-        Response loginResponse =
-                courierClient.login(new LoginCourier(login,
-                        password));
+        Response loginResponse = courierClient.login(new LoginCourier(login, password));
 
-        if (loginResponse.statusCode() ==
-                200) {
-            int id =
-                    loginResponse.jsonPath().getInt("id");
+        if (loginResponse.statusCode() == 200) {
+            int id = loginResponse.jsonPath().getInt("id");
             courierClient.delete(id);
         }
     }
@@ -49,8 +44,7 @@ public class TestCreateCourier extends Base {
     @DisplayName("Создание курьера")
     public void createNewCourier(){
     CreateCourier createCourier = new CreateCourier(login,password,firstName);
-        Response response =
-                courierClient.create(createCourier);
+        Response response = courierClient.create(createCourier);
              response.then().statusCode(201)
              .and()
              .body("ok", is(true));
@@ -95,8 +89,7 @@ public class TestCreateCourier extends Base {
     public void cannotCreateCourierWithoutPassword() {
         CreateCourier createCourier = new CreateCourier(login,null,  firstName);
 
-        Response response =
-                courierClient.create(createCourier);
+        Response response = courierClient.create(createCourier);
 
         response.then()
                 .assertThat()
@@ -110,8 +103,7 @@ public class TestCreateCourier extends Base {
     public void courierCanBeCreatedWithoutFirstName() {
         CreateCourier createCourier = new CreateCourier(login, password, null);
 
-        Response response =
-                courierClient.create(createCourier);
+        Response response = courierClient.create(createCourier);
 
         response.then()
                 .assertThat()
