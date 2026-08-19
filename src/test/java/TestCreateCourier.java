@@ -1,9 +1,7 @@
+import base.Base;
 import io.restassured.RestAssured;
 import io.restassured.response.Response;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.*;
 
 import java.util.UUID;
 
@@ -12,8 +10,10 @@ import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.is;
 
-public class TestCreateCourier {
+public class TestCreateCourier extends Base {
 
+    private final CourierClient
+            courierClient = new CourierClient();
     private String login;
     private String password;
     private String firstName;
@@ -21,7 +21,6 @@ public class TestCreateCourier {
 
 @BeforeEach
     public void setUp() {
-    RestAssured.baseURI = URL;
     login = "pablo" + UUID.randomUUID().toString().substring(0, 8);
     password = "12345";
     firstName = "Pablo";
@@ -34,18 +33,15 @@ public class TestCreateCourier {
             return;
         }
         // логинимся, чтобы получить id, и удаляем курьера за собой
-        Response loginResponse = given()
-                .header("Content-type", "application/json")
-                .body(new LoginCourier(login, password))
-                .when()
-                .post("api/v1/courier/login");
+        Response loginResponse =
+                courierClient.login(new LoginCourier(login,
+                        password));
 
-        if (loginResponse.statusCode() == 200) {
-            int id = loginResponse.jsonPath().getInt("id");
-            given()
-                    .header("Content-type", "application/json")
-                    .when()
-                    .delete("api/v1/courier/" + "/" + id);
+        if (loginResponse.statusCode() ==
+                200) {
+            int id =
+                    loginResponse.jsonPath().getInt("id");
+            courierClient.delete(id);
         }
     }
 
@@ -53,11 +49,8 @@ public class TestCreateCourier {
     @DisplayName("Создание курьера")
     public void createNewCourier(){
     CreateCourier createCourier = new CreateCourier(login,password,firstName);
-        Response response = given()
-            .header("Content-type", "application/json")
-            .body(createCourier)
-            .when()
-            .post("api/v1/courier");
+        Response response =
+                courierClient.create(createCourier);
              response.then().statusCode(201)
              .and()
              .body("ok", is(true));
@@ -67,22 +60,14 @@ public class TestCreateCourier {
     @DisplayName("Создание двух одинаковых курьеров")
     public void notCreateTwoCouriers(){
     CreateCourier createCourier = new CreateCourier(login, password,firstName);
-    given()
-            .header("Content-Type", "application/json")
-            .body(createCourier)
-            .when()
-            .post("api/v1/courier")
+    courierClient.create(createCourier)
             .then()
             .statusCode(201)
             .body("ok", is(true));
 
     courierWasCreated = true;
 
-    Response secondResponse = given()
-            .header("Content-type", "application/json")
-            .body(createCourier)
-            .when()
-            .post("api/v1/courier");
+    Response secondResponse = courierClient.create(createCourier);
 
     secondResponse.then()
             .assertThat()
@@ -96,11 +81,7 @@ public class TestCreateCourier {
     public void cannotCreateCourierWithoutLogin() {
         CreateCourier createCourier = new CreateCourier(null,password, firstName);
 
-        Response response = given()
-                .header("Content-type", "application/json")
-                .body(createCourier)
-                .when()
-                .post("api/v1/courier");
+        Response response = courierClient.create(createCourier);
 
         response.then()
                 .assertThat()
@@ -114,11 +95,8 @@ public class TestCreateCourier {
     public void cannotCreateCourierWithoutPassword() {
         CreateCourier createCourier = new CreateCourier(login,null,  firstName);
 
-        Response response = given()
-                .header("Content-type", "application/json")
-                .body(createCourier)
-                .when()
-                .post("api/v1/courier");
+        Response response =
+                courierClient.create(createCourier);
 
         response.then()
                 .assertThat()
@@ -132,11 +110,8 @@ public class TestCreateCourier {
     public void courierCanBeCreatedWithoutFirstName() {
         CreateCourier createCourier = new CreateCourier(login, password, null);
 
-        Response response = given()
-                .header("Content-type", "application/json")
-                .body(createCourier)
-                .when()
-                .post("api/v1/courier");
+        Response response =
+                courierClient.create(createCourier);
 
         response.then()
                 .assertThat()
